@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React High Performance Chart: 100 Million Points - ProEssentials</title>
+<meta name="description" content="The fastest React chart for live data: 100 million points, all new in every frame, on WebGPU. High performance React charting in TypeScript, zero copy.">
+<link rel="icon" href="./favicon.ico">
+</head>
+<body>
+<div id="root"></div>
+<article id="how">
+  <h2>The fastest React charting for data that changes in every frame</h2>
+  <p>
+    Five signals on five axes. In every frame all values are new, up to 100 million of them. They are passed to the chart again, processed again and drawn again.
+    A GeForce RTX 3090 from 2020 draws 2 million points about 100 times per second, and it goes through 700 million points per second with the largest size.
+    The numbers above are those of your computer.
+  </p>
+  <h2>Zero copy: the chart gets a pointer</h2>
+  <ol>
+    <li>The app writes its values into the memory of the chart engine, a C++ engine in WebAssembly.</li>
+    <li>The chart gets a pointer to that place. It makes no copy of its own. There is no array of objects, no JSON and no React state for the values.</li>
+    <li>WebGPU compute shaders go through every value on the graphics card and keep the lowest and the highest one of each column of pixels.</li>
+    <li>The image is there, and the next frame begins.</li>
+  </ol>
+<pre><code>const values = Pesgo1.PeData.Y.allocate(5 * points);
+Pesgo1.PeData.Y.useDataAtLocation(values, 5 * points);  // the chart reads here
+
+// in every frame
+values.array.set(newValues);                            // straight into the memory of the engine
+control.dataChanged();
+Pesgo1.PeFunction.Force3dxVerticeRebuild = true;
+control.invalidate();</code></pre>
+  <h2>React does not slow it down</h2>
+  <p>
+    React renders the chart component when a setting changes, not when the data does. The two counters above show it: thousands of frames, a handful of renders.
+    The size, the zoom and the buttons are normal React state. The values never go through React.
+  </p>
+  <h2>Nothing is lost</h2>
+  <p>
+    Many charts become fast by leaving out values. Press "Hide a spike": one single value among all of them changes, and it is visible at once, also among 100 million.
+    "Zoom to it" shows the one value and its neighbors.
+  </p>
+  <h2>Nobody renders like we do</h2>
+  <p>
+    Charts are fast in different ways. Some load the data once and then zoom, some add a few new points to old ones. This page shows the hardest case: all points are replaced in every frame,
+    as in an oscilloscope, a data acquisition system or a live filter. That is what fastest means here.
+  </p>
+  <p>
+    LightningChart has published a comparison of twelve JavaScript chart libraries. Its test of this kind has 1 million points, 10 times per second. That is 10 million points per second.
+    This page reaches 700 million on a GeForce RTX 3090. <a href="https://gigasoft.com/fastest-javascript-chart">The numbers and their sources</a>
+  </p>
+  <h2>Your own data</h2>
+  <p>
+    "Your own data" opens a CSV file, a log of a machine for example. Each column with numbers becomes a signal on a real time axis. 1 million rows are read in about half a second, and the file stays
+    in the browser. The example log shows it with one click.
+  </p>
+  <p>
+    <a href="https://gigasoft.com/react-chart-library">React chart library</a>,
+    <a href="https://www.npmjs.com/package/proessentials-react">npm install proessentials-react</a>,
+    <a href="https://gigasoft.com/react-realtime-heatmap-live-demo/">a real-time heatmap on WebGPU</a>,
+    <a href="https://gigasoft.com/license">free for commercial use under USD 250,000 annual revenue</a>
+  </p>
+</article>
+<script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

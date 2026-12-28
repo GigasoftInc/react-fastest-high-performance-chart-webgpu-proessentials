@@ -1,0 +1,106 @@
+:root {
+  color-scheme: dark;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #dce2e8;
+  background: #0b1016;
+}
+
+/* A swipe in the chart does not go back to the page before. */
+html { overscroll-behavior-x: none; }
+body { margin: 0; }
+
+main {
+  display: grid;
+  grid-template: auto auto minmax(560px, 1fr) / minmax(0, 1fr);
+  gap: 12px;
+  box-sizing: border-box;
+  height: 100vh;
+  max-width: 1700px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+nav { display: flex; gap: 6px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 28px; }
+h1 { margin: 0; font-size: 22px; }
+header p { display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 0; }
+a { color: #6db3ff; }
+
+section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #26313c;
+  border-radius: 8px;
+  background: #111820;
+}
+[role="alert"] { margin: 0; padding: 4px 16px; color: #ffb4a8; }
+
+.speed, .proof { display: flex; flex-wrap: wrap; margin: 0; padding: 0 16px; font-variant-numeric: tabular-nums; }
+.speed { gap: 0 56px; padding-top: 10px; }
+.speed div { display: flex; flex-direction: column; }
+.speed dd { margin: 0; color: #fff; font-size: 40px; font-weight: 600; line-height: 1.15; }
+.speed dt, .proof dt { color: #9aa7b4; }
+.speed div:nth-child(2) dd { color: #5ee36a; }
+.proof { gap: 0 26px; padding-top: 6px; }
+.proof div { display: flex; gap: 6px; }
+.proof dd { margin: 0; }
+.speed[data-running="false"] div:not(:first-child) dd { opacity: 0.45; }
+.proof .spike dt, .proof .spike dd { color: #4da6ff; }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; padding: 8px 16px; }
+.controls > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.controls label { display: flex; align-items: center; gap: 6px; }
+.controls input { width: 140px; margin: 0; accent-color: #409cff; }
+button {
+  margin: 0;
+  padding: 2px 10px;
+  border: 1px solid #33414e;
+  border-radius: 5px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+button[aria-pressed="true"], button.main { border-color: #409cff; background: #17395e; }
+button:disabled { cursor: default; }
+.controls button:disabled { opacity: 0.45; }
+.signal { display: flex; align-items: center; gap: 6px; }
+.signal span { width: 18px; height: 4px; border-radius: 2px; }
+
+.view { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) 300px; min-height: 0; }
+/* A finger that starts sideways goes to the chart, up and down scrolls the page. */
+.plot { min-height: 0; touch-action: pan-y; }
+.chart { height: 100%; }
+.chart .pe-control canvas:focus { outline: none; }
+/* The dialogs of the charts have dark text, so they need the light colors of the browser. */
+dialog { color-scheme: light; }
+
+aside { padding: 4px 16px 12px 8px; overflow: auto; font-variant-numeric: tabular-nums; }
+table { width: 100%; border-collapse: collapse; }
+thead th { padding: 0 0 6px 12px; color: #9aa7b4; font-size: 13px; font-weight: 400; line-height: 1.3; text-align: right; vertical-align: bottom; }
+thead th:first-child, tbody th { padding-left: 0; text-align: left; font-weight: 400; }
+tbody th { padding: 3px 0; }
+tbody button { width: 118px; text-align: right; }
+td { padding: 3px 0 3px 12px; text-align: right; }
+td:nth-child(2) { color: #5ee36a; font-weight: 600; }
+td:last-child { color: #9aa7b4; }
+aside p { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; }
+.note { color: #9aa7b4; font-size: 13px; }
+
+article { box-sizing: border-box; max-width: 900px; margin: 0 auto; padding: 24px 16px 60px; }
+article h2 { margin: 28px 0 6px; font-size: 19px; }
+article p, article ol { margin: 0 0 10px; }
+article ol { padding-left: 22px; }
+pre { margin: 12px 0; padding: 12px 16px; overflow: auto; border: 1px solid #26313c; border-radius: 8px; background: #111820; font-size: 13px; line-height: 1.6; }
+
+@media (max-width: 900px), (max-height: 600px) {
+  main { grid-template-rows: auto; height: auto; padding: 10px; }
+  .speed { gap: 4px 28px; }
+  .speed dd { font-size: 28px; }
+  .view { grid-template-columns: minmax(0, 1fr); }
+  .plot { height: 440px; }
+  aside { padding: 12px 16px; }
+}

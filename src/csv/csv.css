@@ -1,0 +1,46 @@
+.log .controls .button {
+  position: relative;
+  padding: 2px 10px;
+  border: 1px solid #33414e;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.log .controls input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.log .button:focus-within { outline: 2px solid #409cff; }
+.log progress { width: 160px; accent-color: #409cff; }
+.log .controls p { margin: 0; color: #9aa7b4; }
+.log .controls p[role="alert"] { color: #ffb4a8; }
+.log .speed dd { font-size: 30px; }
+.log[data-dragging="true"] { border-color: #409cff; box-shadow: 0 0 0 3px #409cff; }
+.log-empty { max-width: 640px; margin: 12px 16px; color: #9aa7b4; }
+
+.log-chart { position: relative; flex: 1; min-height: 0; touch-action: pan-y; }
+.log-line { position: absolute; top: 0; bottom: 40px; width: 1px; background: rgb(220 226 232 / 45%); pointer-events: none; }
+.log-popup {
+  --width: 300px;
+  position: absolute;
+  top: clamp(4px, var(--y) - 60px, 100% - 190px);
+  left: min(var(--x) + 18px, 100% - var(--width));
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1px 12px;
+  box-sizing: border-box;
+  width: var(--width);
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #33414e;
+  border-top: 3px solid #409cff;
+  border-radius: 6px;
+  background: rgb(11 16 22 / 90%);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 50%);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.log-popup div { display: contents; }
+.log-popup dt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.log-popup dd { margin: 0; text-align: right; white-space: nowrap; }
+
+@media (max-width: 900px), (max-height: 600px) {
+  .log-chart { flex: none; height: 440px; }
+}
