@@ -76,12 +76,14 @@ export const FastChart = memo(function FastChart({ settings, stats, onChange }: 
   );
 });
 
-/** The fast settings are the first four, the others are the look. */
+/** The fast settings are the first five, the others are the look. */
 function initialize(Pesgo1: PesgoChart, E: PesgoEnums) {
   Pesgo1.PeConfigure.RenderEngine = E.RenderEngine.Direct3D;
   Pesgo1.PeData.ComputeShader = true;
   Pesgo1.PeData.StagingBufferX = true;
   Pesgo1.PeData.StagingBufferY = true;
+  // Keeps the lowest and the highest value in each column of pixels, and takes only the visible values when zoomed.
+  Pesgo1.PeData.Filter2D3D = true;
 
   Pesgo1.PeData.Subsets = SIGNALS.length;
   // One list of X values for all signals.
@@ -157,8 +159,9 @@ const FIRST_SAMPLE = 2;
 function showRange(Pesgo1: PesgoChart, points: number, { from, to }: Range) {
   Pesgo1.PeGrid.Configure.ManualMinX = FIRST_SAMPLE;
   Pesgo1.PeGrid.Configure.ManualMaxX = points;
-  Pesgo1.PeGrid.Zoom.MinX = Math.max(FIRST_SAMPLE, from * points);
-  Pesgo1.PeGrid.Zoom.MaxX = to * points;
+  // Both ends are samples, so the lines reach the edges.
+  Pesgo1.PeGrid.Zoom.MinX = Math.max(FIRST_SAMPLE, Math.round(from * points));
+  Pesgo1.PeGrid.Zoom.MaxX = Math.round(to * points);
   SIGNALS.forEach(({ lowest, highest }, i) => {
     Pesgo1.PeGrid.WorkingAxis = i;
     const { bottom, top } = lane(lowest, highest);
@@ -167,9 +170,6 @@ function showRange(Pesgo1: PesgoChart, points: number, { from, to }: Range) {
   });
   Pesgo1.PeGrid.WorkingAxis = 0;
   Pesgo1.PeGrid.Zoom.Mode = from > 0 || to < 1;
-
-  // Keeps the lowest and the highest value in each column of pixels. A few points are drawn as they are.
-  Pesgo1.PeData.Filter2D3D = points > 5_000_000 || (to - from) * points > 200_000;
 }
 
 function visibleRange(Pesgo1: PesgoChart): Range {

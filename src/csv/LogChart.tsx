@@ -109,6 +109,8 @@ function initialize(Pesgo1: PesgoChart, E: PesgoEnums, log: Log, columns: Shown[
     Pesgo1.PeData.ComputeShader = true;
     Pesgo1.PeData.StagingBufferX = true;
     Pesgo1.PeData.StagingBufferY = true;
+    // Keeps the lowest and the highest value in each column of pixels, and takes only the visible values when zoomed.
+    Pesgo1.PeData.Filter2D3D = true;
   } else {
     Pesgo1.PeConfigure.RenderEngine = E.RenderEngine.Direct2D;
   }
@@ -213,10 +215,6 @@ function showRange(Pesgo1: PesgoChart, log: Log, columns: Column[], range?: Rang
   });
   Pesgo1.PeGrid.WorkingAxis = 0;
   Pesgo1.PeGrid.Zoom.Mode = range !== undefined;
-
-  // Many points: the lowest and the highest one in each column of pixels. A few are drawn as they are.
-  const visible = nearestRow(log.x, fromAxis(log, to)) - nearestRow(log.x, fromAxis(log, from));
-  Pesgo1.PeData.Filter2D3D = log.rows > 5_000_000 || visible > 200_000;
 }
 
 /** A little space above and below, also for a column that never changes. */
