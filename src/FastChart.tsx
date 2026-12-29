@@ -19,6 +19,8 @@ export const FastChart = memo(function FastChart({ settings, stats, onChange }: 
   const feed = useRef<Feed>(undefined);
   /** The points the chart has now. */
   const size = useRef(0);
+  /** The chart also reports the zoom that it gets from here. Only its own zooms go to React. */
+  const showing = useRef(false);
 
   useEffect(() => stats.rendered());
   useEffect(() => () => {
@@ -50,8 +52,9 @@ export const FastChart = memo(function FastChart({ settings, stats, onChange }: 
     if (!running) feed.current!.spike(spike);
     showAxes(Pesgo1, combined, highlighted);
     showRange(Pesgo1, points, range);
-    Pesgo1.PeFunction.Force3dxVerticeRebuild = true;
-    Pesgo1.PeFunction.ReinitializeResetImage();
+    showing.current = true;
+    feed.current!.redraw();
+    showing.current = false;
   }
 
   return (
@@ -63,7 +66,7 @@ export const FastChart = memo(function FastChart({ settings, stats, onChange }: 
         feed.current = createFeed(Pesgo1, control);
         show(Pesgo1);
 
-        const zoomed = () => onChange({ range: visibleRange(Pesgo1) });
+        const zoomed = () => { if (!showing.current) onChange({ range: visibleRange(Pesgo1) }); };
         Pesgo1.PeZoomIn.add(zoomed);
         Pesgo1.PeZoomOut.add(zoomed);
         Pesgo1.PeHorzScroll.add(zoomed);

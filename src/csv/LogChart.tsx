@@ -32,6 +32,8 @@ const SMALL = 10000;
 export function LogChart({ log, columns, range, onRange }: Props) {
   const chart = useRef<PesgoChart>(null);
   const free = useRef<() => void>(undefined);
+  /** The chart also reports the zoom that it gets from here. Only its own zooms go to React. */
+  const showing = useRef(false);
   const [pointed, setPointed] = useState<{ x: number; y: number; row: number }>();
 
   useEffect(() => () => {
@@ -41,8 +43,9 @@ export function LogChart({ log, columns, range, onRange }: Props) {
 
   function show(Pesgo1: PesgoChart) {
     showRange(Pesgo1, log, columns, range);
-    Pesgo1.PeFunction.Force3dxVerticeRebuild = true;
+    showing.current = true;
     Pesgo1.PeFunction.ReinitializeResetImage();
+    showing.current = false;
   }
 
   function pointAt(event: PointerEvent<HTMLDivElement>) {
@@ -63,6 +66,7 @@ export function LogChart({ log, columns, range, onRange }: Props) {
           free.current = passValues(Pesgo1, log, columns);
           show(Pesgo1);
           const zoomed = () => {
+            if (showing.current) return;
             const { Mode, MinX, MaxX } = Pesgo1.PeGrid.Zoom;
             onRange(Mode ? { from: MinX, to: MaxX } : undefined);
           };
@@ -70,7 +74,12 @@ export function LogChart({ log, columns, range, onRange }: Props) {
           Pesgo1.PeZoomOut.add(zoomed);
           Pesgo1.PeHorzScroll.add(zoomed);
         }}
-        onUpdate={show}
+        onUpdate={Pesgo1 => {
+          // The values stay the same, so they are not sent to the graphics card again.
+          Pesgo1.PeData.ReuseDataX = true;
+          Pesgo1.PeData.ReuseDataY = true;
+          show(Pesgo1);
+        }}
         onPointerDown={event => setPointed(pointAt(event))}
         onPointerMove={event => setPointed(pointAt(event))}
         onPointerLeave={event => { if (event.pointerType === 'mouse') setPointed(undefined); }}
@@ -176,6 +185,7 @@ function passValues(Pesgo1: PesgoChart, log: Log, columns: Shown[]) {
   });
   Xii.useDataAtLocation(x, log.rows);
   Y.useDataAtLocation(y, columns.length * log.rows);
+  Pesgo1.PeFunction.Force3dxVerticeRebuild = true;
 
   return () => {
     Xii.useDataAtLocation();
